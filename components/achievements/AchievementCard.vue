@@ -100,7 +100,7 @@ import {
   FireIcon,
   TrophyIcon,
   SparklesIcon,
-  LightningBoltIcon,
+  BoltIcon,
   AcademicCapIcon,
   HeartIcon,
   UserGroupIcon
@@ -207,7 +207,7 @@ const getAchievementIcon = () => {
   const typeIcons = {
     first_completion: StarIcon,
     streak: FireIcon,
-    active_habits: LightningBoltIcon,
+    active_habits: BoltIcon,
     total_completions: TrophyIcon
   }
   

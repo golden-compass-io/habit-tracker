@@ -262,6 +262,12 @@ import {
   FlagIcon
 } from '@heroicons/vue/24/outline'
 
+import HabitMenu from '../../components/habits/HabitMenu.vue'
+import HabitLogModal from '../../components/habits/HabitLogModal.vue'
+import HabitCalendar from '../../components/habits/HabitCalendar.vue'
+import HabitProgressChart from '../../components/habits/HabitProgressChart.vue'
+import StreakBadge from '../../components/habits/StreakBadge.vue'
+
 definePageMeta({
   layout: 'dashboard',
   middleware: 'auth'

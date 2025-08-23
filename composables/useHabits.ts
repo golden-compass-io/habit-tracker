@@ -61,6 +61,7 @@ export const useHabits = () => {
     loading: readonly(toRef(habitsStore, 'loading')),
     error: readonly(toRef(habitsStore, 'error')),
     selectedHabit: readonly(toRef(habitsStore, 'selectedHabit')),
+    selectedTemplate: readonly(toRef(habitsStore, 'selectedTemplate')),
     isFormOpen: readonly(toRef(habitsStore, 'isFormOpen')),
 
     // Getters

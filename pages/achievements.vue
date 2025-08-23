@@ -9,15 +9,21 @@
           Track your progress and unlock badges as you build better habits
         </p>
       </div>
-      
+
       <!-- Progress Stats -->
       <div class="text-right">
         <div class="text-3xl font-bold text-indigo-600 dark:text-indigo-400">
           {{ earnedAchievements.length }}/{{ achievements.length }}
         </div>
-        <div class="text-sm text-gray-500 dark:text-gray-400">
+        <div class="text-sm text-gray-500 dark:text-gray-400 mb-3">
           {{ achievementProgress }}% Complete
         </div>
+        <button
+          @click="showProgressModal = true"
+          class="btn-primary text-sm"
+        >
+          View Progress Details
+        </button>
       </div>
     </div>
 
@@ -93,7 +99,7 @@
             {{ getEarnedCount(badgeAchievements) }}/{{ badgeAchievements.length }}
           </span>
         </h3>
-        
+
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <AchievementCard
             v-for="achievement in badgeAchievements"
@@ -128,6 +134,8 @@ import {
   StarIcon as StarSolidIcon,
   SparklesIcon as SparklesSolidIcon
 } from '@heroicons/vue/24/solid'
+import AchievementCard from '../components/achievements/AchievementCard.vue'
+import AchievementProgressModal from '../components/achievements/AchievementProgressModal.vue'
 
 definePageMeta({
   layout: 'dashboard',

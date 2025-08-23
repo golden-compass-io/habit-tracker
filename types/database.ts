@@ -31,7 +31,7 @@ export interface Database {
           category_id: string | null
           title: string
           description: string | null
-          frequency: 'daily' | 'weekly'
+          frequency: 'daily' | 'weekly' | 'monthly'
           status: 'active' | 'paused' | 'archived'
           target_value: number
           unit: string
@@ -45,7 +45,7 @@ export interface Database {
           category_id?: string | null
           title: string
           description?: string | null
-          frequency?: 'daily' | 'weekly'
+          frequency?: 'daily' | 'weekly' | 'monthly'
           status?: 'active' | 'paused' | 'archived'
           target_value?: number
           unit?: string
@@ -59,7 +59,7 @@ export interface Database {
           category_id?: string | null
           title?: string
           description?: string | null
-          frequency?: 'daily' | 'weekly'
+          frequency?: 'daily' | 'weekly' | 'monthly'
           status?: 'active' | 'paused' | 'archived'
           target_value?: number
           unit?: string
@@ -76,6 +76,7 @@ export interface Database {
           date: string
           value: number
           notes: string | null
+          goal_contribution: boolean
           created_at: string
         }
         Insert: {
@@ -85,6 +86,7 @@ export interface Database {
           date: string
           value?: number
           notes?: string | null
+          goal_contribution?: boolean
           created_at?: string
         }
         Update: {
@@ -94,7 +96,49 @@ export interface Database {
           date?: string
           value?: number
           notes?: string | null
+          goal_contribution?: boolean
           created_at?: string
+        }
+      }
+      habit_goals: {
+        Row: {
+          id: string
+          user_id: string
+          habit_id: string
+          goal_type: 'weekly' | 'monthly'
+          target_value: number
+          period_start: string
+          period_end: string
+          current_value: number
+          status: 'active' | 'completed' | 'failed'
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          habit_id: string
+          goal_type: 'weekly' | 'monthly'
+          target_value: number
+          period_start: string
+          period_end: string
+          current_value?: number
+          status?: 'active' | 'completed' | 'failed'
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          habit_id?: string
+          goal_type?: 'weekly' | 'monthly'
+          target_value?: number
+          period_start?: string
+          period_end?: string
+          current_value?: number
+          status?: 'active' | 'completed' | 'failed'
+          created_at?: string
+          updated_at?: string
         }
       }
       achievements: {
@@ -158,7 +202,7 @@ export interface Database {
           category_id: string | null
           title: string
           description: string | null
-          frequency: 'daily' | 'weekly'
+          frequency: 'daily' | 'weekly' | 'monthly'
           target_value: number
           unit: string
           difficulty_level: number
@@ -172,7 +216,7 @@ export interface Database {
           category_id?: string | null
           title: string
           description?: string | null
-          frequency?: 'daily' | 'weekly'
+          frequency?: 'daily' | 'weekly' | 'monthly'
           target_value?: number
           unit?: string
           difficulty_level?: number
@@ -186,7 +230,7 @@ export interface Database {
           category_id?: string | null
           title?: string
           description?: string | null
-          frequency?: 'daily' | 'weekly'
+          frequency?: 'daily' | 'weekly' | 'monthly'
           target_value?: number
           unit?: string
           difficulty_level?: number
@@ -204,7 +248,7 @@ export interface Database {
       [_ in never]: never
     }
     Enums: {
-      habit_frequency: 'daily' | 'weekly'
+      habit_frequency: 'daily' | 'weekly' | 'monthly'
       habit_status: 'active' | 'paused' | 'archived'
     }
   }
@@ -231,4 +275,8 @@ export type UserAchievement = Database['public']['Tables']['user_achievements'][
 
 export type HabitTemplate = Database['public']['Tables']['habit_templates']['Row'] & {
   category?: Category
+}
+
+export type HabitGoal = Database['public']['Tables']['habit_goals']['Row'] & {
+  habit?: Habit
 }

@@ -13,6 +13,7 @@ export const useHabitsStore = defineStore('habits', {
     loading: false,
     error: null as string | null,
     selectedHabit: null as Habit | null,
+    selectedTemplate: null as any,
     isFormOpen: false,
   }),
 
@@ -107,13 +108,15 @@ export const useHabitsStore = defineStore('habits', {
       this.error = error
     },
 
-    openForm(habit?: Habit) {
+    openForm(habit?: Habit, template?: any) {
       this.selectedHabit = habit || null
+      this.selectedTemplate = template || null
       this.isFormOpen = true
     },
 
     closeForm() {
       this.selectedHabit = null
+      this.selectedTemplate = null
       this.isFormOpen = false
     },
 

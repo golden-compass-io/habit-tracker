@@ -83,6 +83,8 @@ export default defineNuxtConfig({
       cleanupOutdatedCaches: true,
       clientsClaim: true,
       skipWaiting: true,
+      navigateFallback: '/',
+      navigateFallbackAllowlist: [/^\/(?!api|_nuxt|\.(?:png|jpg|jpeg|svg|ico|css|js|woff2?|ttf|eot)$).*/],
       runtimeCaching: [
         {
           urlPattern: /^https:\/\/.*\.supabase\.co\/.*/i,
@@ -106,7 +108,7 @@ export default defineNuxtConfig({
       enabled: true,
       suppressWarnings: true,
       navigateFallback: '/',
-      navigateFallbackAllowlist: [/^\/$/],
+      navigateFallbackAllowlist: [/^\/.*$/],
       type: 'module'
     }
   },
@@ -116,5 +118,10 @@ export default defineNuxtConfig({
       supabaseAnonKey: process.env.SUPABASE_ANON_KEY,
     }
   },
-  ssr: false
+  ssr: false,
+  nitro: {
+    prerender: {
+      routes: []
+    }
+  }
 })

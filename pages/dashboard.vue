@@ -235,6 +235,8 @@ import {
   CheckIcon
 } from '@heroicons/vue/24/outline'
 import AnimatedCounter from "../components/ui/AnimatedCounter.vue";
+import PullToRefresh from "../components/mobile/PullToRefresh.vue";
+import StreakBadge from "../components/habits/StreakBadge.vue";
 
 definePageMeta({
   layout: 'dashboard',

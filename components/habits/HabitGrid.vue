@@ -1,13 +1,17 @@
 <template>
   <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-    <SwipeableCard
+    <NuxtLink 
       v-for="(habit, index) in habits"
       :key="habit.id"
-      :show-hint="index === 0 && habits.length > 0"
-      @left-action="() => toggleHabitCompletion(habit)"
-      @right-action="() => openHabitMenu(habit)"
-      class="card card-hover relative overflow-hidden group"
+      :to="`/habits/${habit.id}`" 
+      class="block"
     >
+      <SwipeableCard
+        :show-hint="index === 0 && habits.length > 0"
+        @left-action="() => toggleHabitCompletion(habit)"
+        @right-action="() => openHabitMenu(habit)"
+        class="card card-hover relative overflow-hidden group cursor-pointer"
+      >
       <div class="p-6">
       <!-- Category Color Bar -->
       <div
@@ -71,7 +75,7 @@
         <!-- Quick Complete Button -->
         <button
           v-if="habit.status === 'active'"
-          @click="toggleHabitCompletion(habit)"
+          @click.stop="toggleHabitCompletion(habit)"
           class="w-10 h-10 rounded-full border-2 flex items-center justify-center transition-all duration-200 hover:scale-105"
           :class="isHabitCompletedToday(habit.id) 
             ? 'bg-green-500 border-green-500 text-white shadow-lg shadow-green-500/25' 
@@ -98,7 +102,8 @@
         <span>{{ formatTime(habit.reminder_time) }}</span>
       </div>
       </div>
-    </SwipeableCard>
+      </SwipeableCard>
+    </NuxtLink>
   </div>
 </template>
 

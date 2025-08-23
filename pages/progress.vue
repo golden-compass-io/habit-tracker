@@ -137,7 +137,7 @@
         <p class="text-gray-500 dark:text-gray-400 mb-6">
           Create your first habit to see progress data
         </p>
-        <NuxtLink to="/habits" class="btn-primary">
+        <NuxtLink to="/habits/habits" class="btn-primary">
           View Habits
         </NuxtLink>
       </div>

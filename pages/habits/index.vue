@@ -10,13 +10,23 @@
         </p>
       </div>
 
-      <button
-        @click="openForm"
-        class="btn-primary flex items-center space-x-2"
-      >
-        <PlusIcon class="w-5 h-5" />
-        <span>Add Habit</span>
-      </button>
+      <div class="flex items-center space-x-3">
+        <NuxtLink
+          to="/templates"
+          class="btn-secondary flex items-center space-x-2"
+        >
+          <DocumentTextIcon class="w-5 h-5" />
+          <span>Browse Templates</span>
+        </NuxtLink>
+
+        <button
+          @click="openForm()"
+          class="btn-primary flex items-center space-x-2"
+        >
+          <PlusIcon class="w-5 h-5" />
+          <span>Add Habit</span>
+        </button>
+      </div>
     </div>
 
     <!-- Filter Tabs -->
@@ -64,13 +74,21 @@
       <p class="text-gray-500 dark:text-gray-400 mb-6 max-w-sm mx-auto">
         {{ getEmptyStateMessage() }}
       </p>
-      <button
-        v-if="activeTab === 'active'"
-        @click="openForm"
-        class="btn-primary"
-      >
-        Create Your First Habit
-      </button>
+      <div v-if="activeTab === 'active'" class="flex flex-col sm:flex-row items-center justify-center space-y-3 sm:space-y-0 sm:space-x-3">
+        <NuxtLink
+          to="/templates"
+          class="btn-secondary"
+        >
+          Browse Templates
+        </NuxtLink>
+        <span class="text-gray-400 dark:text-gray-500">or</span>
+        <button
+          @click="openForm()"
+          class="btn-primary"
+        >
+          Create Custom Habit
+        </button>
+      </div>
     </div>
 
     <div v-else>
@@ -80,9 +98,9 @@
 </template>
 
 <script setup lang="ts">
-import { PlusIcon, CalendarDaysIcon } from '@heroicons/vue/24/outline'
-import { useHabits } from '../composables/useHabits'
-import HabitGrid from '../components/habits/HabitGrid.vue'
+import { PlusIcon, CalendarDaysIcon, DocumentTextIcon } from '@heroicons/vue/24/outline'
+import { useHabits } from '../../composables/useHabits'
+import HabitGrid from '../../components/habits/HabitGrid.vue'
 
 definePageMeta({
   layout: 'dashboard',
@@ -160,8 +178,23 @@ const getEmptyStateMessage = () => {
   }
 }
 
+// Handle template from query parameter
+const route = useRoute()
+const templateData = ref(null)
+
 // Initialize data
 onMounted(async () => {
   await initializeHabits()
+
+  // Check if there's a template in the query params
+  if (route.query.template) {
+    try {
+      templateData.value = JSON.parse(decodeURIComponent(route.query.template as string))
+      // Open form with template data
+      openForm(null, templateData.value)
+    } catch (error) {
+      console.error('Error parsing template data:', error)
+    }
+  }
 })
 </script>

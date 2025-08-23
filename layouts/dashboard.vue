@@ -151,10 +151,12 @@ import {
   ChartBarIcon,
   TrophyIcon,
   Cog6ToothIcon,
-  CalendarDaysIcon
+  CalendarDaysIcon,
+  DocumentTextIcon
 } from '@heroicons/vue/24/outline'
 
 import HabitFormModal from '../components/habits/HabitFormModal.vue'
+import BottomNavigation from '../components/mobile/BottomNavigation.vue'
 
 const { user, signOut } = useAuth()
 const uiStore = useUIStore()
@@ -166,6 +168,7 @@ const { sidebarOpen, isMobile, isDarkMode } = storeToRefs(uiStore)
 const navigation = [
   { name: 'Dashboard', href: '/dashboard', icon: HomeIcon },
   { name: 'My Habits', href: '/habits', icon: CalendarDaysIcon },
+  { name: 'Templates', href: '/templates', icon: DocumentTextIcon },
   { name: 'Progress', href: '/progress', icon: ChartBarIcon },
   { name: 'Achievements', href: '/achievements', icon: TrophyIcon },
   { name: 'Settings', href: '/settings', icon: Cog6ToothIcon },
@@ -175,6 +178,7 @@ const currentPageTitle = computed(() => {
   const currentNav = navigation.find(item =>
     route.path === item.href || route.path.startsWith(item.href + '/')
   )
+  if (route.path === '/templates') return 'Habit Templates'
   return currentNav?.name || 'Dashboard'
 })
 

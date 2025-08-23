@@ -8,11 +8,11 @@
       >
         <ChevronLeftIcon class="w-5 h-5" />
       </button>
-      
+
       <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">
         {{ format(currentMonth, 'MMMM yyyy') }}
       </h3>
-      
+
       <button
         @click="nextMonth"
         class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200"
@@ -47,7 +47,7 @@
         >
           <!-- Day Number -->
           <span class="font-medium">{{ day.date.getDate() }}</span>
-          
+
           <!-- Completion Indicator -->
           <div
             v-if="day.logEntry"
@@ -86,7 +86,7 @@
     </div>
 
     <!-- Quick Log Modal -->
-    <HabitLogModal 
+    <HabitLogModal
       v-if="showLogModal"
       :habit="habit"
       @close="showLogModal = false"
@@ -96,20 +96,21 @@
 
 <script setup lang="ts">
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/vue/24/outline'
-import { 
-  format, 
-  startOfMonth, 
-  endOfMonth, 
-  startOfWeek, 
-  endOfWeek, 
-  eachDayOfInterval, 
-  isSameMonth, 
-  isToday, 
+import {
+  format,
+  startOfMonth,
+  endOfMonth,
+  startOfWeek,
+  endOfWeek,
+  eachDayOfInterval,
+  isSameMonth,
+  isToday,
   isFuture,
   addMonths,
   subMonths
 } from 'date-fns'
 import type { Habit } from '~/types/database'
+import HabitLogModal from './HabitLogModal.vue'
 
 interface Props {
   habitId: string
@@ -124,14 +125,14 @@ const currentMonth = ref(new Date())
 const showLogModal = ref(false)
 
 // Find the habit
-const habit = computed(() => 
+const habit = computed(() =>
   habits.value.find(h => h.id === props.habitId)
 )
 
 // Check if current month is the actual current month
 const isCurrentMonth = computed(() => {
   const now = new Date()
-  return currentMonth.value.getFullYear() === now.getFullYear() && 
+  return currentMonth.value.getFullYear() === now.getFullYear() &&
          currentMonth.value.getMonth() === now.getMonth()
 })
 
@@ -144,15 +145,15 @@ const calendarDays = computed(() => {
   const monthEnd = endOfMonth(currentMonth.value)
   const calendarStart = startOfWeek(monthStart)
   const calendarEnd = endOfWeek(monthEnd)
-  
+
   const days = eachDayOfInterval({ start: calendarStart, end: calendarEnd })
-  
+
   return days.map((day, index) => {
     const isCurrentMonthDay = isSameMonth(day, currentMonth.value)
     const logEntry = habitLogs.value.find(
       log => log.habit_id === props.habitId && log.date === format(day, 'yyyy-MM-dd')
     )
-    
+
     return {
       key: `${index}-${format(day, 'yyyy-MM-dd')}`,
       date: isCurrentMonthDay ? day : null,
@@ -166,11 +167,11 @@ const calendarDays = computed(() => {
 
 const getDayClasses = (day: any) => {
   const classes = ['border border-gray-200 dark:border-gray-700']
-  
+
   if (day.isToday) {
     classes.push('ring-2 ring-indigo-500')
   }
-  
+
   if (day.isFuture) {
     classes.push('text-gray-300 dark:text-gray-600 cursor-not-allowed')
   } else if (day.logEntry) {
@@ -182,25 +183,25 @@ const getDayClasses = (day: any) => {
   } else {
     classes.push('hover:bg-gray-50 dark:hover:bg-gray-700')
   }
-  
+
   return classes
 }
 
 const getCompletionIndicator = (logEntry: any) => {
   if (!habit.value) return 'bg-gray-300 dark:bg-gray-600'
-  
+
   if (logEntry.value >= habit.value.target_value) {
     return 'bg-green-500'
   } else if (logEntry.value > 0) {
     return 'bg-yellow-500'
   }
-  
+
   return 'bg-gray-300 dark:bg-gray-600'
 }
 
 const selectDay = (day: any) => {
   if (day.isFuture || !habit.value) return
-  
+
   // Open log modal with pre-selected date
   showLogModal.value = true
 }

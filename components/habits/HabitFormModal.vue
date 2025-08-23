@@ -29,6 +29,45 @@
                 {{ selectedHabit ? 'Edit Habit' : 'Create New Habit' }}
               </DialogTitle>
 
+              <!-- Template Preview -->
+              <div v-if="selectedTemplate" class="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                <div class="flex items-center justify-between mb-3">
+                  <div class="flex items-center">
+                    <div
+                      class="w-8 h-8 rounded-lg flex items-center justify-center mr-3"
+                      :style="{ backgroundColor: selectedTemplate.category?.color || '#6366f1' }"
+                    >
+                      <component
+                        :is="getHeroIcon(selectedTemplate.icon || selectedTemplate.category?.icon || 'cube')"
+                        class="w-4 h-4 text-white"
+                      />
+                    </div>
+                    <div>
+                      <h4 class="text-sm font-medium text-blue-900 dark:text-blue-100">
+                        Using Template: {{ selectedTemplate.title }}
+                      </h4>
+                      <p class="text-xs text-blue-600 dark:text-blue-300">
+                        {{ selectedTemplate.category?.name }}
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium"
+                    :class="getDifficultyBadgeClass(selectedTemplate.difficulty_level)"
+                  >
+                    {{ getDifficultyLabel(selectedTemplate.difficulty_level) }}
+                  </span>
+                </div>
+                <p class="text-xs text-blue-700 dark:text-blue-300 mb-2">
+                  {{ selectedTemplate.description }}
+                </p>
+                <div class="flex items-center text-xs text-blue-600 dark:text-blue-400">
+                  <span class="capitalize">{{ selectedTemplate.frequency }}</span>
+                  <span class="mx-2">•</span>
+                  <span>{{ selectedTemplate.target_value }} {{ selectedTemplate.unit }}</span>
+                </div>
+              </div>
+
               <form @submit.prevent="handleSubmit" class="space-y-4">
                 <!-- Habit Title -->
                 <div>
@@ -93,8 +132,8 @@
                       type="button"
                       @click="form.frequency = 'daily'"
                       class="p-3 rounded-lg border-2 transition-all duration-200"
-                      :class="form.frequency === 'daily' 
-                        ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-400' 
+                      :class="form.frequency === 'daily'
+                        ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-400'
                         : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500'"
                       :disabled="loading"
                     >
@@ -105,8 +144,8 @@
                       type="button"
                       @click="form.frequency = 'weekly'"
                       class="p-3 rounded-lg border-2 transition-all duration-200"
-                      :class="form.frequency === 'weekly' 
-                        ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-400' 
+                      :class="form.frequency === 'weekly'
+                        ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-400'
                         : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500'"
                       :disabled="loading"
                     >
@@ -183,7 +222,7 @@
                   >
                     Cancel
                   </button>
-                  
+
                   <button
                     v-if="selectedHabit"
                     type="button"
@@ -222,20 +261,21 @@
 
 <script setup lang="ts">
 import { Dialog, DialogPanel, DialogTitle, TransitionChild, TransitionRoot } from '@headlessui/vue'
-import { CalendarDaysIcon, CalendarIcon } from '@heroicons/vue/24/outline'
+import { CalendarDaysIcon, CalendarIcon, CubeIcon, HeartIcon, AcademicCapIcon, BoltIcon, SparklesIcon } from '@heroicons/vue/24/outline'
 import { useHabits } from '../../composables/useHabits'
 import { useUIStore } from '../../stores/ui'
 
-const { 
-  isFormOpen, 
-  selectedHabit, 
-  categories, 
-  loading, 
-  error, 
-  createHabit, 
-  updateHabit, 
-  deleteHabit, 
-  closeForm 
+const {
+  isFormOpen,
+  selectedHabit,
+  selectedTemplate,
+  categories,
+  loading,
+  error,
+  createHabit,
+  updateHabit,
+  deleteHabit,
+  closeForm
 } = useHabits()
 
 const uiStore = useUIStore()
@@ -251,8 +291,8 @@ const form = ref({
   reminder_time: ''
 })
 
-// Initialize form when modal opens/habit changes
-watch([isFormOpen, selectedHabit], ([isOpen, habit]) => {
+// Initialize form when modal opens/habit/template changes
+watch([isFormOpen, selectedHabit, selectedTemplate], ([isOpen, habit, template]) => {
   if (isOpen) {
     if (habit) {
       // Edit mode - populate form with existing data
@@ -264,6 +304,17 @@ watch([isFormOpen, selectedHabit], ([isOpen, habit]) => {
         target_value: habit.target_value,
         unit: habit.unit,
         reminder_time: habit.reminder_time || ''
+      }
+    } else if (template) {
+      // Create from template - populate form with template data
+      form.value = {
+        title: template.title,
+        description: template.description || '',
+        category_id: template.category_id || '',
+        frequency: template.frequency,
+        target_value: template.target_value,
+        unit: template.unit,
+        reminder_time: ''
       }
     } else {
       // Create mode - reset form
@@ -317,6 +368,15 @@ const handleSubmit = async () => {
     result = await updateHabit(selectedHabit.value.id, habitData)
   } else {
     result = await createHabit(habitData)
+    
+    // If created from template, update template popularity
+    if (result.success && selectedTemplate.value) {
+      const supabase = useSupabaseClient()
+      await supabase
+        .from('habit_templates')
+        .update({ popularity_score: selectedTemplate.value.popularity_score + 1 })
+        .eq('id', selectedTemplate.value.id)
+    }
   }
 
   if (result.success) {
@@ -336,11 +396,46 @@ const handleDelete = async () => {
   if (!confirmed) return
 
   const result = await deleteHabit(selectedHabit.value.id)
-  
+
   if (result.success) {
     uiStore.showSuccess('Habit deleted successfully!')
   } else {
     uiStore.showError('Failed to delete habit', result.error)
   }
+}
+
+// Icon mapping and helper functions
+const iconMap = {
+  'cube': CubeIcon,
+  'heart': HeartIcon,
+  'academic-cap': AcademicCapIcon,
+  'lightning-bolt': BoltIcon,
+  'sparkles': SparklesIcon,
+}
+
+const getHeroIcon = (iconName: string) => {
+  return iconMap[iconName as keyof typeof iconMap] || CubeIcon
+}
+
+const getDifficultyLabel = (level: number): string => {
+  const labels = {
+    1: 'Beginner',
+    2: 'Easy',
+    3: 'Moderate',
+    4: 'Challenging',
+    5: 'Expert'
+  }
+  return labels[level as keyof typeof labels] || 'Unknown'
+}
+
+const getDifficultyBadgeClass = (level: number): string => {
+  const classes = {
+    1: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
+    2: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
+    3: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
+    4: 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200',
+    5: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
+  }
+  return classes[level as keyof typeof classes] || 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200'
 }
 </script>
