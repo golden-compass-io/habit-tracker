@@ -127,6 +127,8 @@ The app includes comprehensive performance optimizations:
 4. Test thoroughly
 5. Submit a pull request
 
-## License
+---
 
-MIT License - see LICENSE file for details
+## 👨‍💻 Author
+
+Built with ❤️ using clean, modular JavaScript and CSS by Golden Compass. Website: [goldencompass.io](https://goldencompass.io)
